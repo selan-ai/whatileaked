@@ -2,6 +2,7 @@
  *  here, never read from a file or a request, so there is nothing to validate. */
 export const SourceName = {
   'claude-code': 'claude-code',
+  cline: 'cline',
   codex: 'codex',
   cursor: 'cursor',
   'gemini-cli': 'gemini-cli',
