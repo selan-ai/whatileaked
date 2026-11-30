@@ -213,6 +213,7 @@ npx whatileaked scan || echo "found something"
 | Cursor | `~/.cursor/projects/*/agent-transcripts/` |
 | opencode | `~/.local/share/opencode/opencode.db` |
 | Kilo Code | `~/.local/share/kilo/kilo.db` |
+| Cline | `~/.cline/data/sessions/` · `~/.cline/data/tasks/*/api_conversation_history.json` · the VS Code extension's `globalStorage/saoudrizwan.claude-dev/tasks/*/api_conversation_history.json` |
 | Gemini CLI | `~/.gemini/tmp/*/chats/` · `~/.gemini/tmp/*/logs.json` · `~/.gemini/tmp/*/checkpoint-*.json` · `~/.gemini/tmp/*/memory/` · `~/.gemini/GEMINI.md` |
 
 opencode and Kilo Code keep their sessions in a SQLite database. Reading it needs Node's
@@ -229,7 +230,8 @@ Claude Code transcripts it set aside (`*.jsonl.superseded-*`) are scanned too.
 
 If you moved Claude Code's folder with `CLAUDE_CONFIG_DIR`, Codex's with
 `CODEX_HOME`, Gemini CLI's with `GEMINI_CLI_HOME`, or opencode's and Kilo
-Code's with `XDG_DATA_HOME`, the folder it names is scanned as well as the default one,
+Code's with `XDG_DATA_HOME`, or Cline's with `CLINE_DIR`, `CLINE_DATA_DIR` or
+`CLINE_SESSION_DATA_DIR`, the folder it names is scanned as well as the default one,
 which still holds every session from before the move. A database named by
 `OPENCODE_DB` or `KILO_DB` is scanned too.
 

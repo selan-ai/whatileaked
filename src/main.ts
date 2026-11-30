@@ -13,6 +13,7 @@ import { Scanner } from '#scan/scanner'
 import { SECRET_RULE_SOURCES } from '#scan/secret-rules'
 import { ScanRun } from '#scan-run'
 import { ClaudeCodeSource } from '#sources/claude-code-source'
+import { ClineSource, clineExtensionDirs } from '#sources/cline-source'
 import { CodexSource } from '#sources/codex-source'
 import { CursorSource } from '#sources/cursor-source'
 import { GeminiCliSource } from '#sources/gemini-cli-source'
@@ -57,6 +58,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     ).map((dir) => new GeminiCliSource(homedir(), dir)),
     ...opencodeSources(homedir(), 'opencode', process.env.OPENCODE_DB, OpencodeSource),
     ...opencodeSources(homedir(), 'kilo', process.env.KILO_DB, KiloCodeSource),
+    ...clineSources(homedir()),
   ]
   const scanner = new Scanner(new KeywordIndex(compileRules(SECRET_RULE_SOURCES)))
 
@@ -82,6 +84,29 @@ function opencodeSources(
   const active = dirs[dirs.length - 1] as string
   const database = named && named !== ':memory:' ? resolve(active, named) : undefined
   return dirs.map((dir) => new Kind(home, dir, dir === active ? database : undefined))
+}
+
+/**
+ * Cline's data folder is `~/.cline/data`. `CLINE_DIR` replaces `~/.cline` and
+ * `CLINE_DATA_DIR`, which wins, replaces the data folder itself;
+ * `CLINE_SESSION_DATA_DIR` moves only the sessions, under the folder in use.
+ * Tasks the VS Code extension kept in the editor's folder are read once.
+ */
+function clineSources(home: string): ClineSource[] {
+  const env = process.env
+  const moved =
+    env.CLINE_DATA_DIR?.trim() ||
+    (env.CLINE_DIR?.trim() ? join(env.CLINE_DIR.trim(), 'data') : undefined)
+  const dirs = stateDirs(home, join('.cline', 'data'), moved)
+  const active = dirs[dirs.length - 1] as string
+  const sessions = env.CLINE_SESSION_DATA_DIR?.trim()
+    ? resolve(env.CLINE_SESSION_DATA_DIR.trim())
+    : undefined
+  const extensions = clineExtensionDirs(home, env.APPDATA?.trim(), env.XDG_CONFIG_HOME?.trim())
+  return dirs.map(
+    (dir, i) =>
+      new ClineSource(home, dir, dir === active ? sessions : undefined, i === 0 ? extensions : []),
+  )
 }
 
 /** The planet needs 24-bit colour and a terminal; everywhere else gets text. */
