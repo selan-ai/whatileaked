@@ -1,4 +1,5 @@
-import { join } from 'node:path'
+import { readdir } from 'node:fs/promises'
+import { extname, join } from 'node:path'
 import {
   FileExtension,
   listDirectories,
@@ -21,21 +22,28 @@ import { SourceName } from '#transcript/entry'
  * VS Code extension kept them in the editor's own folder,
  * `<editor>/User/globalStorage/saoudrizwan.claude-dev/tasks/<id>/`, and v4
  * still reads them from there without moving them.
+ *
+ * Global rules are put in every session's system prompt: each Markdown or
+ * text file at the top of a rules folder, and `~/.agents/AGENTS.md`.
  */
 export class ClineSource implements Source {
   readonly name = SourceName.cline
   readonly #sessions: readonly string[]
   readonly #tasks: readonly string[]
+  readonly #rules: readonly string[]
 
   /** `data` is `~/.cline/data`, or the folder `CLINE_DIR` or `CLINE_DATA_DIR`
    *  moved it to. `sessions` adds a folder `CLINE_SESSION_DATA_DIR` named.
-   *  `extensions` are the VS Code extension folders holding older tasks. */
+   *  `extensions` are the VS Code extension folders holding older tasks.
+   *  `rules` are global rule files and folders, from `clineRulePaths`. */
   constructor(
     home: string,
     data: string = join(home, '.cline', 'data'),
     sessions?: string,
     extensions: readonly string[] = [],
+    rules: readonly string[] = [],
   ) {
+    this.#rules = rules
     this.#tasks = [data, ...extensions].map((dir) => join(dir, 'tasks'))
     const dirs = [join(data, 'sessions')]
     if (sessions !== undefined && !dirs.includes(sessions)) dirs.push(sessions)
@@ -43,6 +51,17 @@ export class ClineSource implements Source {
   }
 
   async *discover(): AsyncIterable<ScanFile> {
+    for (const path of this.#rules) {
+      const file = await resolveFile(path)
+      const names = file === null ? await listRuleFiles(path) : []
+      for (const rule of file === null ? names.map((name) => join(path, name)) : [path]) {
+        const real = await resolveFile(rule)
+        if (real !== null) {
+          yield { source: this.name, kind: FileKind.memory, path: real, project: this.name }
+        }
+      }
+    }
+
     for (const root of this.#sessions) {
       for (const dir of await walkDirectories(root)) {
         for (const file of await listFiles(dir, FileExtension.json)) {
@@ -83,4 +102,39 @@ export function clineExtensionDirs(home: string, appData?: string, xdgConfig?: s
   return roots.flatMap((root) =>
     editors.map((editor) => join(root, editor, 'User', 'globalStorage', 'saoudrizwan.claude-dev')),
   )
+}
+
+/** The extensions Cline reads a rule from. */
+const ruleExtensions = new Set(['.md', '.markdown', '.txt'])
+
+/** The rule files at the top of a folder, links included: Cline follows them. */
+async function listRuleFiles(dir: string): Promise<readonly string[]> {
+  try {
+    const entries = await readdir(dir)
+    return entries.filter((name) => ruleExtensions.has(extname(name).toLowerCase()))
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Where Cline looks for global rules: `rules` in its folder (`~/.cline`, or
+ * `CLINE_DIR`), `Cline/Rules` in Documents (OneDrive's Documents on Windows
+ * when it is redirected) or in the home folder, where the VS Code Rules tab
+ * puts it when Linux names no Documents folder, and `~/.agents/AGENTS.md`.
+ */
+export function clineRulePaths(
+  home: string,
+  clineDir?: string,
+  oneDrive: readonly (string | undefined)[] = [],
+): string[] {
+  const paths = [
+    join(home, '.agents', 'AGENTS.md'),
+    join(home, '.cline', 'rules'),
+    ...(clineDir ? [join(clineDir, 'rules')] : []),
+    join(home, 'Cline', 'Rules'),
+    join(home, 'Documents', 'Cline', 'Rules'),
+    ...oneDrive.flatMap((dir) => (dir ? [join(dir, 'Documents', 'Cline', 'Rules')] : [])),
+  ]
+  return [...new Set(paths)]
 }
