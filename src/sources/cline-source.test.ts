@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { ClineSource, clineExtensionDirs } from '#sources/cline-source'
+import { ClineSource, clineExtensionDirs, clineRulePaths } from '#sources/cline-source'
 import { FileKind, type ScanFile } from '#sources/source'
 
 const home = async (): Promise<string> => await mkdtemp(join(tmpdir(), 'whatileaked-home-'))
@@ -93,4 +93,39 @@ test('looks for the extension where APPDATA and XDG_CONFIG_HOME point', () => {
       join('/h', '.config', 'Code', 'User', 'globalStorage', 'saoudrizwan.claude-dev'),
     ),
   )
+})
+
+test('finds global rules as instructions, not other files beside them', async () => {
+  const root = await home()
+  const documents = join(root, 'Documents', 'Cline', 'Rules')
+  const cline = join(root, '.cline', 'rules')
+  const agents = join(root, '.agents')
+  await mkdir(documents, { recursive: true })
+  await mkdir(cline, { recursive: true })
+  await mkdir(agents, { recursive: true })
+  await writeFile(join(documents, 'deploy.md'), 'use the token')
+  await writeFile(join(documents, 'notes.txt'), 'more')
+  await writeFile(join(documents, 'image.png'), '')
+  await writeFile(join(root, 'shared.markdown'), 'linked')
+  await symlink(join(root, 'shared.markdown'), join(cline, 'shared.markdown'))
+  await writeFile(join(agents, 'AGENTS.md'), 'global')
+
+  const found = await discover(
+    new ClineSource(root, undefined, undefined, [], clineRulePaths(root)),
+  )
+  assert.deepEqual(found.map((file) => file.path).sort(), [
+    join(agents, 'AGENTS.md'),
+    join(documents, 'deploy.md'),
+    join(documents, 'notes.txt'),
+    join(root, 'shared.markdown'),
+  ])
+  for (const file of found) assert.equal(file.kind, FileKind.memory)
+})
+
+test('looks for rules where CLINE_DIR and OneDrive point', () => {
+  const paths = clineRulePaths('/h', '/moved', ['/od', undefined])
+  assert.ok(paths.includes(join('/moved', 'rules')))
+  assert.ok(paths.includes(join('/h', '.cline', 'rules')))
+  assert.ok(paths.includes(join('/h', 'Cline', 'Rules')))
+  assert.ok(paths.includes(join('/od', 'Documents', 'Cline', 'Rules')))
 })

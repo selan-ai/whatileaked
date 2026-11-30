@@ -13,7 +13,7 @@ import { Scanner } from '#scan/scanner'
 import { SECRET_RULE_SOURCES } from '#scan/secret-rules'
 import { ScanRun } from '#scan-run'
 import { ClaudeCodeSource } from '#sources/claude-code-source'
-import { ClineSource, clineExtensionDirs } from '#sources/cline-source'
+import { ClineSource, clineExtensionDirs, clineRulePaths } from '#sources/cline-source'
 import { CodexSource } from '#sources/codex-source'
 import { CursorSource } from '#sources/cursor-source'
 import { GeminiCliSource } from '#sources/gemini-cli-source'
@@ -90,7 +90,8 @@ function opencodeSources(
  * Cline's data folder is `~/.cline/data`. `CLINE_DIR` replaces `~/.cline` and
  * `CLINE_DATA_DIR`, which wins, replaces the data folder itself;
  * `CLINE_SESSION_DATA_DIR` moves only the sessions, under the folder in use.
- * Tasks the VS Code extension kept in the editor's folder are read once.
+ * Tasks the VS Code extension kept in the editor's folder, and global rules,
+ * are read once.
  */
 function clineSources(home: string): ClineSource[] {
   const env = process.env
@@ -103,9 +104,15 @@ function clineSources(home: string): ClineSource[] {
     ? resolve(env.CLINE_SESSION_DATA_DIR.trim())
     : undefined
   const extensions = clineExtensionDirs(home, env.APPDATA?.trim(), env.XDG_CONFIG_HOME?.trim())
-  return dirs.map(
-    (dir, i) =>
-      new ClineSource(home, dir, dir === active ? sessions : undefined, i === 0 ? extensions : []),
+  const rules = clineRulePaths(
+    home,
+    env.CLINE_DIR?.trim() ? resolve(env.CLINE_DIR.trim()) : undefined,
+    [env.OneDrive, env.OneDriveConsumer, env.OneDriveCommercial].map((dir) => dir?.trim()),
+  )
+  return dirs.map((dir, i) =>
+    i === 0
+      ? new ClineSource(home, dir, dir === active ? sessions : undefined, extensions, rules)
+      : new ClineSource(home, dir, dir === active ? sessions : undefined),
   )
 }
 

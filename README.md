@@ -213,7 +213,7 @@ npx whatileaked scan || echo "found something"
 | Cursor | `~/.cursor/projects/*/agent-transcripts/` |
 | opencode | `~/.local/share/opencode/opencode.db` |
 | Kilo Code | `~/.local/share/kilo/kilo.db` |
-| Cline | `~/.cline/data/sessions/` · `~/.cline/data/tasks/*/api_conversation_history.json` · the VS Code extension's `globalStorage/saoudrizwan.claude-dev/tasks/*/api_conversation_history.json` |
+| Cline | `~/.cline/data/sessions/` · `~/.cline/data/tasks/*/api_conversation_history.json` · the VS Code extension's `globalStorage/saoudrizwan.claude-dev/tasks/*/api_conversation_history.json` · global rules in `~/.cline/rules/`, `~/Documents/Cline/Rules/` and `~/Cline/Rules/` · `~/.agents/AGENTS.md` |
 | Gemini CLI | `~/.gemini/tmp/*/chats/` · `~/.gemini/tmp/*/logs.json` · `~/.gemini/tmp/*/checkpoint-*.json` · `~/.gemini/tmp/*/memory/` · `~/.gemini/GEMINI.md` |
 
 opencode and Kilo Code keep their sessions in a SQLite database. Reading it needs Node's
