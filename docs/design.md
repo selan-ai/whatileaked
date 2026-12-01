@@ -134,9 +134,11 @@ size limit, one brace escaped — and JavaScript accepts both unmodified.
 
 ## Reading transcripts
 
-Both agents write JSONL, one entry per line, each carrying a session id and a
-working directory. Each source owns its own shape and normalises to a common
-entry.
+Claude Code, Codex and Cursor write JSONL, one entry per line. Gemini CLI writes
+JSONL too, and a single JSON document per session from before that format.
+Cline writes one JSON document per session. opencode and Kilo Code keep a
+SQLite database. Each source owns its own shape
+and normalises to a common entry carrying a session id and a working directory.
 
 Parsing is per-line and forgiving: an unrecognised line is skipped and counted,
 never thrown on. These formats change without notice, and a scanner that dies on

@@ -1,3 +1,5 @@
+import { plural } from '#report/paths'
+
 const SPINNER = ['|', '/', '-', '\\'] as const
 
 /** Erase the whole line, so a shorter repaint cannot leave debris behind. */
@@ -33,7 +35,7 @@ export class Progress {
     const spinner = SPINNER[this.#frame % SPINNER.length] ?? '|'
     this.#frame++
 
-    this.#write(`\r${CLEAR_LINE}  ${spinner} reading ${files} files — ${clip(project)}`)
+    this.#write(`\r${CLEAR_LINE}  ${spinner} reading ${plural(files, 'file')} — ${clip(project)}`)
   }
 
   done(): void {
