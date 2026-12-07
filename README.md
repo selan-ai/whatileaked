@@ -185,7 +185,7 @@ file stays valid so your agent can still read its own history.
 | `command not found: npx` | Node.js isn't installed. | Install it from [nodejs.org](https://nodejs.org). |
 | `unknown command "..." — expected "scan" or "wipe"` | A typo. | Check the spelling. |
 | `Nothing was scanned, so this is not a clean result.` | It found no agent history where it looks. | Your agent may not be supported yet, or keeps its history somewhere else. See *Where it looks*. |
-| `Found … but did not scan it: …` | That file was found but could not be read, for the reason given — an opencode or Kilo Code database on Node older than 22.13, for one. | Use Node 22.13 or newer for opencode and Kilo Code. For any other reason, please [open an issue](https://github.com/selan-ai/whatileaked/issues). |
+| `Found … but did not scan it: …` | That file was found but could not be read, for the reason given — an opencode, Kilo Code or Goose database on Node older than 22.13, for one. | Use Node 22.13 or newer for opencode, Kilo Code and Goose. For any other reason, please [open an issue](https://github.com/selan-ai/whatileaked/issues). |
 | `N messages could not be scanned` | Some entries were unreadable and were skipped. | The count is shown so a partial scan never looks like a clean one. Please [open an issue](https://github.com/selan-ai/whatileaked/issues). |
 | `Not confirmed. Nothing was changed.` | `wipe` didn't get the word `wipe`. | Expected. Nothing was touched. |
 | It seems stuck | A big history takes ~20 seconds. | Give it a minute before worrying. |
@@ -215,8 +215,9 @@ npx whatileaked scan || echo "found something"
 | Kilo Code | `~/.local/share/kilo/kilo.db` |
 | Cline | `~/.cline/data/sessions/` · `~/.cline/data/tasks/*/api_conversation_history.json` · the VS Code extension's `globalStorage/saoudrizwan.claude-dev/tasks/*/api_conversation_history.json` · global rules in `~/.cline/rules/`, `~/Documents/Cline/Rules/` and `~/Cline/Rules/` · `~/.agents/AGENTS.md` |
 | Gemini CLI | `~/.gemini/tmp/*/chats/` · `~/.gemini/tmp/*/logs.json` · `~/.gemini/tmp/*/checkpoint-*.json` · `~/.gemini/tmp/*/memory/` · `~/.gemini/GEMINI.md` |
+| Goose | `~/.local/share/goose/sessions/` (`sessions.db` and older `*.jsonl`) · `~/.local/state/goose/logs/llm_request.*.jsonl` · `~/.config/goose/.goosehints` · `~/.config/goose/AGENTS.md` · `~/.config/goose/memory/` — on Windows, under `%APPDATA%\Block\goose\` |
 
-opencode and Kilo Code keep their sessions in a SQLite database. Reading it needs Node's
+opencode, Kilo Code and Goose keep their sessions in a SQLite database. Reading it needs Node's
 built-in `node:sqlite`, which loads without a flag from Node 22.13. On an older
 Node the scan still finds the file and says, in one line, that it was not
 scanned, so a skipped database never looks clean. Only the message and part tables are
@@ -231,7 +232,8 @@ Claude Code transcripts it set aside (`*.jsonl.superseded-*`) are scanned too.
 If you moved Claude Code's folder with `CLAUDE_CONFIG_DIR`, Codex's with
 `CODEX_HOME`, Gemini CLI's with `GEMINI_CLI_HOME`, or opencode's and Kilo
 Code's with `XDG_DATA_HOME`, or Cline's with `CLINE_DIR`, `CLINE_DATA_DIR` or
-`CLINE_SESSION_DATA_DIR`, the folder it names is scanned as well as the default one,
+`CLINE_SESSION_DATA_DIR`, or Goose's with `XDG_DATA_HOME`, `XDG_STATE_HOME`,
+`XDG_CONFIG_HOME` or `GOOSE_PATH_ROOT`, the folder it names is scanned as well as the default one,
 which still holds every session from before the move. A database named by
 `OPENCODE_DB` or `KILO_DB` is scanned too.
 

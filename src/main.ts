@@ -17,6 +17,7 @@ import { ClineSource, clineExtensionDirs, clineRulePaths } from '#sources/cline-
 import { CodexSource } from '#sources/codex-source'
 import { CursorSource } from '#sources/cursor-source'
 import { GeminiCliSource } from '#sources/gemini-cli-source'
+import { GooseSource, gooseDirs } from '#sources/goose-source'
 import { KiloCodeSource, OpencodeSource } from '#sources/opencode-source'
 import type { Source } from '#sources/source'
 import { stateDirs } from '#sources/state-dirs'
@@ -59,6 +60,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     ...opencodeSources(homedir(), 'opencode', process.env.OPENCODE_DB, OpencodeSource),
     ...opencodeSources(homedir(), 'kilo', process.env.KILO_DB, KiloCodeSource),
     ...clineSources(homedir()),
+    ...gooseDirs(homedir(), process.env).map((dirs) => new GooseSource(dirs)),
   ]
   const scanner = new Scanner(new KeywordIndex(compileRules(SECRET_RULE_SOURCES)))
 
