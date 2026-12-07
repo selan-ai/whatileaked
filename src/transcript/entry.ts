@@ -6,6 +6,7 @@ export const SourceName = {
   codex: 'codex',
   cursor: 'cursor',
   'gemini-cli': 'gemini-cli',
+  goose: 'goose',
   'kilo-code': 'kilo-code',
   opencode: 'opencode',
 } as const
