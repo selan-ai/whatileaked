@@ -1,6 +1,6 @@
 {
   "name": "whatileaked",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Scan your local Claude Code, Codex, Cursor, opencode, Kilo Code, Cline, Gemini CLI and Goose transcripts for credentials you already sent to a model provider.",
   "type": "module",
   "imports": {
