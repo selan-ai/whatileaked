@@ -11,15 +11,15 @@ Coding agents write every session to disk. Anything pasted into a chat, or read 
 
 Check whether the CLI is already available:
 
-    whatileaked --version
+    command -v whatileaked
 
-If it is, run:
+If that prints a path, run:
 
     whatileaked scan
 
-If it is not, and you are working inside this repository, run it from source instead:
+If it is not, and you are working inside this repository, run it from source instead (Node 24 or newer, nothing to install):
 
-    node dist/cli.js scan
+    node src/cli.ts scan
 
 If neither applies, ask the user before installing anything, then:
 
@@ -29,7 +29,7 @@ If neither applies, ask the user before installing anything, then:
 
 ## Reading the output
 
-Each finding carries a rule name from gitleaks, the project the session belonged to, how many messages carried the credential, a masked line of surrounding code, and the file path. The 12 character code is a one way fingerprint, not the secret: the tool never prints a credential, so the output is safe to paste into an issue or a chat.
+Each finding carries a rule name from gitleaks, the project the session belonged to, how many messages carried the credential, a masked line of surrounding code, and the file path. The 8 character code is a one way fingerprint, not the secret: the tool never prints a credential, so the output is safe to paste into an issue or a chat.
 
 Two rows sharing a fingerprint are one credential reused in two places. Two different fingerprints are two different credentials.
 
@@ -41,9 +41,9 @@ Some findings are test fixtures. Judge them from the masked context line: `const
 
 ## Wiping
 
-Only run this when the user explicitly asks for it:
+Only run this when the user explicitly asks for it, the same way you ran the scan:
 
-    node dist/cli.js wipe
+    whatileaked wipe
 
 It lists every file it would touch, then waits for the user to type the word wipe. It rewrites those files in place and cannot be undone. Never try to answer that prompt automatically, and never pipe input into it.
 
