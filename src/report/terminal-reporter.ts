@@ -6,7 +6,7 @@ import { bold, dim, green, red, yellow } from '#report/style'
 import { FileKind } from '#sources/source'
 
 const PROJECT_COLUMN = 22
-const FINGERPRINT_CHARS = 8
+export const FINGERPRINT_CHARS = 8
 export const WHERE_IT_LOOKS =
   'Which agents and folders it reads: "Where it looks" at github.com/selan-ai/whatileaked'
 
