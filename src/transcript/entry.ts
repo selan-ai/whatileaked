@@ -9,6 +9,7 @@ export const SourceName = {
   goose: 'goose',
   'kilo-code': 'kilo-code',
   opencode: 'opencode',
+  'qwen-code': 'qwen-code',
 } as const
 
 export type SourceName = (typeof SourceName)[keyof typeof SourceName]
