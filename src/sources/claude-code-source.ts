@@ -98,7 +98,7 @@ export class ClaudeCodeSource implements Source {
  *  are often summaries or file-history snapshots and carry neither; the
  *  sessionId stays in the predicate because it marks the first real entry, even
  *  though nothing reads the value. */
-async function firstCwd(path: string): Promise<string | null> {
+export async function firstCwd(path: string): Promise<string | null> {
   const reader = new TranscriptReader()
   for await (const entry of reader.read(path)) {
     const sessionId = stringField(entry.payload, 'sessionId')

@@ -134,7 +134,7 @@ size limit, one brace escaped — and JavaScript accepts both unmodified.
 
 ## Reading transcripts
 
-Claude Code, Codex and Cursor write JSONL, one entry per line. Gemini CLI writes
+Claude Code, Codex, Cursor and Qwen Code write JSONL, one entry per line. Gemini CLI writes
 JSONL too, and a single JSON document per session from before that format.
 Cline writes one JSON document per session. opencode, Kilo Code and Goose keep
 a SQLite database. Each source owns its own shape

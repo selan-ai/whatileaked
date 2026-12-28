@@ -216,6 +216,7 @@ npx whatileaked scan || echo "found something"
 | Cline | `~/.cline/data/sessions/` · `~/.cline/data/tasks/*/api_conversation_history.json` · the VS Code extension's `globalStorage/saoudrizwan.claude-dev/tasks/*/api_conversation_history.json` · global rules in `~/.cline/rules/`, `~/Documents/Cline/Rules/` and `~/Cline/Rules/` · `~/.agents/AGENTS.md` |
 | Gemini CLI | `~/.gemini/tmp/*/chats/` · `~/.gemini/tmp/*/logs.json` · `~/.gemini/tmp/*/checkpoint-*.json` · `~/.gemini/tmp/*/memory/` · `~/.gemini/GEMINI.md` |
 | Goose | `~/.local/share/goose/sessions/` (`sessions.db` and older `*.jsonl`) · `~/.local/state/goose/logs/llm_request.*.jsonl` · `~/.config/goose/.goosehints` · `~/.config/goose/AGENTS.md` · `~/.config/goose/memory/` — on Windows, under `%APPDATA%\Block\goose\` |
+| Qwen Code | `~/.qwen/projects/*/chats/` · `~/.qwen/projects/*/subagents/` · `~/.qwen/projects/*/memory/` · `~/.qwen/memories/` · `~/.qwen/QWEN.md` |
 
 opencode, Kilo Code and Goose keep their sessions in a SQLite database. Reading it needs Node's
 built-in `node:sqlite`, which loads without a flag from Node 22.13. On an older
@@ -233,7 +234,8 @@ If you moved Claude Code's folder with `CLAUDE_CONFIG_DIR`, Codex's with
 `CODEX_HOME`, Gemini CLI's with `GEMINI_CLI_HOME`, or opencode's and Kilo
 Code's with `XDG_DATA_HOME`, or Cline's with `CLINE_DIR`, `CLINE_DATA_DIR` or
 `CLINE_SESSION_DATA_DIR`, or Goose's with `XDG_DATA_HOME`, `XDG_STATE_HOME`,
-`XDG_CONFIG_HOME` or `GOOSE_PATH_ROOT`, the folder it names is scanned as well as the default one,
+`XDG_CONFIG_HOME` or `GOOSE_PATH_ROOT`, or Qwen Code's with `QWEN_HOME` or
+`QWEN_RUNTIME_DIR`, the folder it names is scanned as well as the default one,
 which still holds every session from before the move. A database named by
 `OPENCODE_DB` or `KILO_DB` is scanned too.
 

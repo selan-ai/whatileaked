@@ -19,6 +19,7 @@ import { CursorSource } from '#sources/cursor-source'
 import { GeminiCliSource } from '#sources/gemini-cli-source'
 import { GooseSource, gooseDirs } from '#sources/goose-source'
 import { KiloCodeSource, OpencodeSource } from '#sources/opencode-source'
+import { QwenCodeSource, qwenDirs } from '#sources/qwen-code-source'
 import type { Source } from '#sources/source'
 import { stateDirs } from '#sources/state-dirs'
 import { TerminalPrompt } from '#wipe/confirm'
@@ -61,6 +62,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     ...opencodeSources(homedir(), 'kilo', process.env.KILO_DB, KiloCodeSource),
     ...clineSources(homedir()),
     ...gooseDirs(homedir(), process.env).map((dirs) => new GooseSource(dirs)),
+    ...qwenDirs(homedir(), process.env).map((dir) => new QwenCodeSource(homedir(), dir)),
   ]
   const scanner = new Scanner(new KeywordIndex(compileRules(SECRET_RULE_SOURCES)))
 
