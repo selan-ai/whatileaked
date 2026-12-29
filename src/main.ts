@@ -18,7 +18,7 @@ import { CodexSource } from '#sources/codex-source'
 import { CursorSource } from '#sources/cursor-source'
 import { GeminiCliSource } from '#sources/gemini-cli-source'
 import { GooseSource, gooseDirs } from '#sources/goose-source'
-import { KiloCodeSource, OpencodeSource } from '#sources/opencode-source'
+import { KiloCodeSource, OpencodeSource, opencodeLocations } from '#sources/opencode-source'
 import { QwenCodeSource, qwenDirs } from '#sources/qwen-code-source'
 import type { Source } from '#sources/source'
 import { stateDirs } from '#sources/state-dirs'
@@ -58,8 +58,12 @@ export async function main(argv: readonly string[]): Promise<number> {
       '.gemini',
       process.env.GEMINI_CLI_HOME ? join(process.env.GEMINI_CLI_HOME, '.gemini') : undefined,
     ).map((dir) => new GeminiCliSource(homedir(), dir)),
-    ...opencodeSources(homedir(), 'opencode', process.env.OPENCODE_DB, OpencodeSource),
-    ...opencodeSources(homedir(), 'kilo', process.env.KILO_DB, KiloCodeSource),
+    ...opencodeLocations(homedir(), 'opencode', process.env).map(
+      ({ dir, database }) => new OpencodeSource(homedir(), dir, database ?? undefined),
+    ),
+    ...opencodeLocations(homedir(), 'kilo', process.env).map(
+      ({ dir, database }) => new KiloCodeSource(homedir(), dir, database ?? undefined),
+    ),
     ...clineSources(homedir()),
     ...gooseDirs(homedir(), process.env).map((dirs) => new GooseSource(dirs)),
     ...qwenDirs(homedir(), process.env).map((dir) => new QwenCodeSource(homedir(), dir)),
@@ -69,25 +73,6 @@ export async function main(argv: readonly string[]): Promise<number> {
   return command === Command.wipe
     ? await wipe(sources, scanner, write)
     : await scan(sources, scanner, write)
-}
-
-/**
- * opencode's data folder, and its fork Kilo Code's, moves with `XDG_DATA_HOME`.
- * `OPENCODE_DB` (`KILO_DB`) names the database outright: a relative name
- * resolves under the data folder in use, the moved one when set, and `:memory:`
- * is never written to disk.
- */
-function opencodeSources(
-  home: string,
-  app: string,
-  named: string | undefined,
-  Kind: new (home: string, dir: string, database?: string) => OpencodeSource,
-): OpencodeSource[] {
-  const xdg = process.env.XDG_DATA_HOME
-  const dirs = stateDirs(home, join('.local', 'share', app), xdg ? join(xdg, app) : undefined)
-  const active = dirs[dirs.length - 1] as string
-  const database = named && named !== ':memory:' ? resolve(active, named) : undefined
-  return dirs.map((dir) => new Kind(home, dir, dir === active ? database : undefined))
 }
 
 /**

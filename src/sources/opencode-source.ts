@@ -1,6 +1,7 @@
-import { basename, join } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { FileExtension, listFiles, resolveFile } from '#sources/listing'
 import { FileKind, type ScanFile, type Source, type StoredMessage } from '#sources/source'
+import { stateDirs } from '#sources/state-dirs'
 import { SourceName } from '#transcript/entry'
 
 export type Sqlite = typeof import('node:sqlite')
@@ -123,6 +124,31 @@ export class KiloCodeSource extends OpencodeSource {
   ) {
     super(home, dir, database, load)
   }
+}
+
+/** A data folder to list, and the database `OPENCODE_DB` (`KILO_DB`) names in it. */
+export interface OpencodeLocation {
+  readonly dir: string
+  readonly database: string | null
+}
+
+/**
+ * opencode's data folder, and its fork Kilo Code's, moves with `XDG_DATA_HOME`.
+ * `OPENCODE_DB` (`KILO_DB`) names the database outright: a relative name
+ * resolves under the data folder in use, the moved one when set, and `:memory:`
+ * is never written to disk.
+ */
+export function opencodeLocations(
+  home: string,
+  app: 'opencode' | 'kilo',
+  env: NodeJS.ProcessEnv,
+): OpencodeLocation[] {
+  const xdg = env.XDG_DATA_HOME
+  const named = app === 'opencode' ? env.OPENCODE_DB : env.KILO_DB
+  const dirs = stateDirs(home, join('.local', 'share', app), xdg ? join(xdg, app) : undefined)
+  const active = dirs[dirs.length - 1] as string
+  const database = named && named !== ':memory:' ? resolve(active, named) : null
+  return dirs.map((dir) => ({ dir, database: dir === active ? database : null }))
 }
 
 let loading: Promise<Sqlite | null> | null = null
