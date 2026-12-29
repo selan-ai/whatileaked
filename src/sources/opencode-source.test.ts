@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { Progress } from '#report/progress'
 import { TerminalReporter } from '#report/terminal-reporter'
@@ -11,7 +11,12 @@ import { compileRules } from '#scan/rule'
 import { Scanner } from '#scan/scanner'
 import { SECRET_RULE_SOURCES } from '#scan/secret-rules'
 import { ScanRun } from '#scan-run'
-import { KiloCodeSource, loadSqlite, OpencodeSource } from '#sources/opencode-source'
+import {
+  KiloCodeSource,
+  loadSqlite,
+  OpencodeSource,
+  opencodeLocations,
+} from '#sources/opencode-source'
 import { FileKind, type ScanFile } from '#sources/source'
 import { CONFIRMATION } from '#wipe/confirm'
 import { WipeRun } from '#wipe/wipe-run'
@@ -243,4 +248,50 @@ test('wipe leaves the database alone and reports it', needsSqlite, async () => {
   assert.deepEqual(outcome.untouched, [path])
   assert.equal(outcome.filesRewritten, 0)
   assert.deepEqual(await readFile(path), before)
+})
+
+test('lists only the default data folder when nothing moved it', () => {
+  assert.deepEqual(opencodeLocations('/home/t', 'opencode', {}), [
+    { dir: join('/home/t', '.local', 'share', 'opencode'), database: null },
+  ])
+})
+
+test('lists the folder XDG_DATA_HOME moved as well as the default', () => {
+  assert.deepEqual(opencodeLocations('/home/t', 'kilo', { XDG_DATA_HOME: '/data' }), [
+    { dir: join('/home/t', '.local', 'share', 'kilo'), database: null },
+    { dir: join('/data', 'kilo'), database: null },
+  ])
+})
+
+test('resolves a relative OPENCODE_DB under the data folder in use', () => {
+  assert.deepEqual(opencodeLocations('/home/t', 'opencode', { OPENCODE_DB: 'dev.db' }), [
+    {
+      dir: join('/home/t', '.local', 'share', 'opencode'),
+      database: join('/home/t', '.local', 'share', 'opencode', 'dev.db'),
+    },
+  ])
+  assert.deepEqual(
+    opencodeLocations('/home/t', 'opencode', { XDG_DATA_HOME: '/data', OPENCODE_DB: 'dev.db' }),
+    [
+      { dir: join('/home/t', '.local', 'share', 'opencode'), database: null },
+      { dir: join('/data', 'opencode'), database: join('/data', 'opencode', 'dev.db') },
+    ],
+  )
+})
+
+test('keeps an absolute KILO_DB as named, and reads only its own variable', () => {
+  assert.deepEqual(opencodeLocations('/home/t', 'kilo', { KILO_DB: '/srv/kilo.db' }), [
+    { dir: join('/home/t', '.local', 'share', 'kilo'), database: resolve('/srv/kilo.db') },
+  ])
+  assert.deepEqual(opencodeLocations('/home/t', 'kilo', { OPENCODE_DB: '/srv/opencode.db' }), [
+    { dir: join('/home/t', '.local', 'share', 'kilo'), database: null },
+  ])
+})
+
+test('ignores :memory: and an empty name, which never reach the disk', () => {
+  for (const OPENCODE_DB of [':memory:', '']) {
+    assert.deepEqual(opencodeLocations('/home/t', 'opencode', { OPENCODE_DB }), [
+      { dir: join('/home/t', '.local', 'share', 'opencode'), database: null },
+    ])
+  }
 })
